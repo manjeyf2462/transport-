@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="Global Market - Suivi de colis et expéditions internationales en temps réel"/>
+<title>Global Market - Suivi de Colis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --navy:#0d2b5e;
+  --navy-dark:#081d42;
+  --navy-light:#1a3d7c;
+  --accent:#4fc3f7;
+  --accent2:#00e5b0;
+  --bg:#f0f4fb;
+  --card:#ffffff;
+  --border:#dde6f5;
+  --text:#1a2340;
+  --muted:#7a8aaa;
+  --success:#22c55e;
+  --warning:#f59e0b;
+  --danger:#ef4444;
+  --radius:12px;
+  --shadow:0 2px 16px rgba(13,43,94,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* NAV */
+nav{background:var(--navy);position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.25);}
+.nav-inner{max-width:1100px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:24px;}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.logo-icon svg{width:22px;height:22px;fill:white;}
+.logo-text{font-size:18px;font-weight:700;color:white;letter-spacing:.3px;}
+.logo-text span{color:var(--accent);}
+.nav-links{display:flex;gap:4px;margin-left:auto;}
+.nav-links a{color:rgba(255,255,255,.75);text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:8px;transition:.2s;}
+.nav-links a:hover{background:rgba(255,255,255,.1);color:white;}
+.nav-admin{background:rgba(79,195,247,.15);color:var(--accent)!important;border:1px solid rgba(79,195,247,.3);}
+.nav-admin:hover{background:rgba(79,195,247,.25)!important;}
+
+/* HERO */
+.hero{background:linear-gradient(160deg,var(--navy-dark) 0%,var(--navy) 60%,#1a4080 100%);padding:56px 24px 80px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.hero-inner{max-width:700px;margin:0 auto;text-align:center;position:relative;}
+.hero h1{font-size:clamp(26px,5vw,42px);font-weight:700;color:white;line-height:1.2;margin-bottom:12px;}
+.hero h1 span{color:var(--accent);}
+.hero p{color:rgba(255,255,255,.65);font-size:16px;margin-bottom:36px;}
+.search-card{background:white;border-radius:16px;padding:28px;box-shadow:0 8px 40px rgba(0,0,0,.25);}
+.search-title{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;}
+.search-row{display:flex;gap:10px;}
+.search-row input{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:13px 18px;font-size:16px;font-family:inherit;font-weight:500;color:var(--text);outline:none;transition:.2s;}
+.search-row input:focus{border-color:var(--navy-light);box-shadow:0 0 0 3px rgba(13,43,94,.1);}
+.search-row input::placeholder{color:#bbb;font-weight:400;}
+.btn-track{background:var(--navy);color:white;border:none;border-radius:10px;padding:13px 28px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.2s;white-space:nowrap;}
+.btn-track:hover{background:var(--navy-light);}
+.btn-track svg{width:18px;height:18px;fill:none;stroke:white;stroke-width:2.5;stroke-linecap:round;}
+.examples{margin-top:12px;font-size:13px;color:var(--muted);}
+.examples span{font-family:'DM Mono',monospace;background:var(--bg);padding:2px 8px;border-radius:5px;cursor:pointer;font-size:12px;transition:.15s;}
+.examples span:hover{background:var(--border);color:var(--text);}
+
+/* RESULT */
+.result-wrap{max-width:1000px;margin:-36px auto 40px;padding:0 20px;animation:fadeUp .4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* MAIN CARD */
+.track-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px;}
+.tc-head{padding:24px 28px 0;}
+.tc-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
+.tc-number{font-size:28px;font-weight:700;color:var(--navy);margin:4px 0 12px;font-family:'DM Mono',monospace;letter-spacing:1px;}
+.tc-status{display:inline-flex;align-items:center;gap:7px;background:#e8f4fe;color:#1565c0;border-radius:99px;font-size:13px;font-weight:600;padding:5px 14px;margin-bottom:20px;}
+.tc-status .dot-pulse{width:8px;height:8px;border-radius:50%;background:#4fc3f7;position:relative;}
+.tc-status .dot-pulse::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid #4fc3f7;animation:pulse 1.5s ease infinite;}
+@keyframes pulse{0%,100%{opacity:.6;transform:scale(1);}50%{opacity:0;transform:scale(1.8);}}
+
+/* PROGRESS */
+.progress-section{padding:0 28px 24px;}
+.prog-steps{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:2px;}
+.prog-step{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;}
+.prog-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border);background:white;transition:.3s;}
+.prog-dot.done{background:var(--navy);border-color:var(--navy);}
+.prog-dot.active{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px rgba(79,195,247,.2);}
+.prog-label{font-size:11px;color:var(--muted);text-align:center;max-width:70px;}
+.prog-bar-wrap{position:relative;height:4px;background:var(--border);border-radius:99px;margin:0 7px;}
+.prog-bar-fill{height:100%;background:linear-gradient(90deg,var(--navy),var(--accent));border-radius:99px;transition:.5s ease;}
+.prog-connector{flex:1;height:4px;background:var(--border);margin:0 -1px;position:relative;top:-18px;}
+.prog-connector.done{background:var(--navy);}
+
+/* INFO GRID */
+.info-section{border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);}
+.info-block{padding:18px 24px;border-right:1px solid var(--border);}
+.info-block:last-child{border-right:none;}
+.info-ico{font-size:18px;margin-bottom:6px;}
+.info-lbl{font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.info-val{font-size:14px;font-weight:600;color:var(--text);}
+.info-section2{border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);}
+.info-section2 .info-block{border-right:1px solid var(--border);}
+.info-section2 .info-block:last-child{border-right:none;}
+
+/* RECIPIENT */
+.recipient-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:22px 26px;margin-bottom:20px;}
+.rc-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.rc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.rc-item{display:flex;flex-direction:column;gap:2px;}
+.rc-label{font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.5px;}
+.rc-val{font-size:14px;font-weight:600;color:var(--text);}
+.rc-item.full{grid-column:1/-1;}
+
+/* BOTTOM GRID */
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.bottom-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:22px 26px;}
+.bc-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+
+/* TIMELINE */
+.tl{list-style:none;}
+.tl-item{display:flex;gap:14px;margin-bottom:18px;position:relative;}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:9px;top:22px;width:2px;height:calc(100% - 4px);background:var(--border);}
+.tl-dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;}
+.tl-dot.done{background:var(--navy);}
+.tl-dot.done svg{width:10px;height:10px;fill:none;stroke:white;stroke-width:3;stroke-linecap:round;}
+.tl-dot.pending{background:var(--border);}
+.tl-dot.active{background:var(--accent);}
+.tl-text .tl-event{font-size:14px;font-weight:600;color:var(--text);}
+.tl-text .tl-date{font-size:12px;color:var(--muted);margin-top:2px;}
+
+/* QR */
+.qr-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px 0;}
+.qr-img{width:140px;height:140px;border-radius:10px;border:2px solid var(--border);}
+.qr-sub{font-size:12px;color:var(--muted);text-align:center;line-height:1.6;}
+.qr-code{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--navy);background:var(--bg);padding:4px 12px;border-radius:6px;margin-top:2px;display:block;}
+
+/* AMOUNT */
+.amount-badge{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:1px solid #a5d6a7;border-radius:10px;padding:10px 18px;margin-top:14px;}
+.amount-badge .amt{font-size:20px;font-weight:700;color:#2e7d32;}
+.amount-badge .amt-lbl{font-size:12px;color:#558b2f;font-weight:500;}
+
+/* FEATURES SECTION */
+.features{background:white;border-top:1px solid var(--border);padding:60px 24px;}
+.features-inner{max-width:1000px;margin:0 auto;}
+.section-title{text-align:center;font-size:clamp(22px,4vw,30px);font-weight:700;color:var(--navy);margin-bottom:8px;}
+.section-sub{text-align:center;color:var(--muted);font-size:15px;margin-bottom:44px;}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.feat-card{border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:.2s;}
+.feat-card:hover{box-shadow:0 4px 20px rgba(13,43,94,.1);transform:translateY(-2px);}
+.feat-icon{width:44px;height:44px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:22px;}
+.feat-card h3{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.feat-card p{font-size:13px;color:var(--muted);line-height:1.6;}
+
+/* FOOTER */
+footer{background:var(--navy-dark);color:rgba(255,255,255,.5);text-align:center;padding:24px;font-size:13px;}
+footer strong{color:var(--accent);}
+
+/* NOT FOUND */
+.notfound{background:white;border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:60px 30px;text-align:center;}
+.notfound .nf-icon{font-size:52px;margin-bottom:14px;}
+.notfound h3{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:8px;}
+.notfound p{color:var(--muted);font-size:14px;}
+
+/* EMPTY STATE */
+#result-section{display:none;}
+#error-section{display:none;}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .search-row{flex-direction:column;}
+  .info-section{grid-template-columns:repeat(2,1fr);}
+  .info-section2{grid-template-columns:repeat(2,1fr);}
+  .info-block{border-right:none;border-bottom:1px solid var(--border);}
+  .bottom-grid{grid-template-columns:1fr;}
+  .feat-grid{grid-template-columns:1fr;}
+  .rc-grid{grid-template-columns:1fr;}
+  .nav-links{display:none;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="index.html">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="logo-text">Global<span>Track</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Accueil</a>
+      <a href="index.html#features">Services</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="admin.html" class="nav-admin">⚙ Admin</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Suivez votre colis<br/><span>en temps réel</span></h1>
+    <p>Expéditions internationales — Turquie, Afrique & au-delà</p>
+    <div class="search-card">
+      <div class="search-title">🔍 Suivi de colis</div>
+      <div class="search-row">
+        <input type="text" id="trackInput" placeholder="Entrez votre numéro de suivi..." autocomplete="off" spellcheck="false"/>
+        <button class="btn-track" onclick="doTrack()">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Suivre
+        </button>
+      </div>
+      <div class="examples">Exemple : <span onclick="tryExample('MLK243RDC')">MLK243RDC</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT ZONE -->
+<div class="result-wrap" id="result-section">
+  <!-- injected by JS -->
+</div>
+<div class="result-wrap" id="error-section">
+  <div class="notfound">
+    <div class="nf-icon">📦</div>
+    <h3>Colis introuvable</h3>
+    <p>Le numéro de suivi saisi ne correspond à aucune expédition.<br/>Vérifiez votre numéro et réessayez.</p>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="features" id="features">
+  <div class="features-inner">
+    <div class="section-title">Nos services</div>
+    <div class="section-sub">Une plateforme complète pour le suivi de vos expéditions internationales</div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon">✈️</div>
+        <h3>Fret aérien</h3>
+        <p>Expéditions rapides par voie aérienne depuis Istanbul et les grandes plateformes mondiales.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🌍</div>
+        <h3>Livraison Afrique</h3>
+        <p>Couverture complète de l'Afrique centrale et de l'est : RDC, Congo, Cameroun, et plus encore.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📱</div>
+        <h3>Suivi en temps réel</h3>
+        <p>Consultez l'état de votre colis à tout moment, depuis n'importe quel appareil.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔒</div>
+        <h3>Sécurité garantie</h3>
+        <p>Vos colis sont assurés et sécurisés tout au long de leur trajet international.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📦</div>
+        <h3>Tout type de colis</h3>
+        <p>Véhicules, marchandises, colis personnels — nous gérons toutes les tailles et catégories.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📞</div>
+        <h3>Support dédié</h3>
+        <p>Notre équipe est disponible pour répondre à toutes vos questions sur vos expéditions.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer id="contact">
+  <strong>Global Market</strong> — Suivi de colis international &copy; 2026. Tous droits réservés.
+</footer>
+
+<script src="packages.js"></script>
+<script>
+function tryExample(code){
+  document.getElementById('trackInput').value = code;
+  doTrack();
+}
+
+document.getElementById('trackInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') doTrack();
+});
+
+function doTrack(){
+  const val = document.getElementById('trackInput').value.trim().toUpperCase();
+  if(!val){ return; }
+  const pkg = PACKAGES[val];
+  const rs = document.getElementById('result-section');
+  const es = document.getElementById('error-section');
+  if(!pkg){
+    rs.style.display = 'none';
+    es.style.display = 'block';
+    es.scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+  es.style.display = 'none';
+  rs.style.display = 'block';
+  rs.innerHTML = buildResult(pkg);
+  rs.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function buildResult(p){
+  const steps = ['Confirmé','Pris en charge','En transit','Dédouanement','Livré'];
+  const si = p.stepIndex || 2;
+  const stepsHtml = steps.map((s,i)=>{
+    let cls = i < si ? 'done' : (i === si ? 'active' : '');
+    return `<div class="prog-step">
+      <div class="prog-dot ${cls}"></div>
+      <div class="prog-label">${s}</div>
+    </div>${i<steps.length-1?`<div class="prog-connector ${i<si?'done':''}"></div>`:''}`;
+  }).join('');
+
+  const tlHtml = (p.timeline||[]).map(t=>{
+    const cls = t.done ? 'done' : 'pending';
+    const check = t.done ? `<svg viewBox="0 0 12 12"><polyline points="1,6 4.5,10 11,2"/></svg>` : '';
+    return `<li class="tl-item">
+      <div class="tl-dot ${cls}">${check}</div>
+      <div class="tl-text">
+        <div class="tl-event">${t.event}</div>
+        <div class="tl-date">${t.date}</div>
+      </div>
+    </li>`;
+  }).join('');
+
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(p.tracking)}&size=140x140&margin=4`;
+
+  return `
+  <div class="track-card">
+    <div class="tc-head">
+      <div class="tc-label">Numéro de suivi</div>
+      <div class="tc-number">${p.tracking}</div>
+      <div class="tc-status"><span class="dot-pulse"></span>${p.status}</div>
+    </div>
+    <div class="progress-section">
+      <div class="prog-steps">${stepsHtml}</div>
+    </div>
+    <div class="info-section">
+      <div class="info-block"><div class="info-lbl">📍 Origine</div><div class="info-val">${p.origin}</div></div>
+      <div class="info-block"><div class="info-lbl">📍 Destination</div><div class="info-val">${p.destination}</div></div>
+      <div class="info-block"><div class="info-lbl">✈️ Transport</div><div class="info-val">${p.transport}</div></div>
+      <div class="info-block"><div class="info-lbl">📅 ETA</div><div class="info-val">${p.eta}</div></div>
+    </div>
+    <div class="info-section2">
+      <div class="info-block"><div class="info-lbl">📦 Contenu</div><div class="info-val">${p.item}</div></div>
+      <div class="info-block"><div class="info-lbl">⚖️ Poids</div><div class="info-val">${p.weight}</div></div>
+      <div class="info-block"><div class="info-lbl">🚀 Référence</div><div class="info-val">${p.vessel}</div></div>
+    </div>
+  </div>
+
+  <div class="recipient-card">
+    <div class="rc-title">👤 Informations du destinataire</div>
+    <div class="rc-grid">
+      <div class="rc-item"><div class="rc-label">Nom complet</div><div class="rc-val">${p.recipient.name}</div></div>
+      <div class="rc-item"><div class="rc-label">Téléphone</div><div class="rc-val">${p.recipient.phone}</div></div>
+      <div class="rc-item"><div class="rc-label">Pays</div><div class="rc-val">${p.recipient.pays}</div></div>
+      <div class="rc-item"><div class="rc-label">Ville</div><div class="rc-val">${p.recipient.ville}</div></div>
+      <div class="rc-item full"><div class="rc-label">Adresse complète</div><div class="rc-val">${p.recipient.adresse}</div></div>
+      <div class="rc-item">
+        <div class="rc-label">Montant de la commande</div>
+        <div class="amount-badge"><span class="amt">${p.amount}</span><span class="amt-lbl">Valeur déclarée</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="bottom-card">
+      <div class="bc-title">🕐 Historique du colis</div>
+      <ul class="tl">${tlHtml}</ul>
+    </div>
+    <div class="bottom-card">
+      <div class="bc-title">📱 QR Tracking</div>
+      <div class="qr-wrap">
+        <img class="qr-img" src="${qrUrl}" alt="QR Code ${p.tracking}"/>
+        <div class="qr-sub">Scannez pour suivre votre colis<span class="qr-code">${p.tracking}</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// Auto-track if URL has ?track=XXX
+const urlP = new URLSearchParams(location.search);
+if(urlP.get('track')){
+  document.getElementById('trackInput').value = urlP.get('track');
+  doTrack();
+}
+</script>
+</body>
+</html>

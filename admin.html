@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GlobalTrack — Administration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --navy:#0d2b5e;--navy-dark:#081d42;--navy-light:#1a3d7c;
+  --accent:#4fc3f7;--accent2:#00e5b0;--bg:#f0f4fb;--card:#fff;
+  --border:#dde6f5;--text:#1a2340;--muted:#7a8aaa;
+  --success:#22c55e;--warning:#f59e0b;--danger:#ef4444;
+  --radius:12px;--shadow:0 2px 16px rgba(13,43,94,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);}
+
+/* SIDEBAR */
+.layout{display:flex;min-height:100vh;}
+aside{width:240px;background:var(--navy-dark);flex-shrink:0;display:flex;flex-direction:column;}
+.aside-logo{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.08);}
+.aside-logo .lname{font-size:17px;font-weight:700;color:white;}
+.aside-logo .lname span{color:var(--accent);}
+.aside-logo .lsub{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;}
+.aside-nav{padding:12px 10px;flex:1;}
+.aside-nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,.65);text-decoration:none;font-size:14px;font-weight:500;transition:.15s;margin-bottom:2px;}
+.aside-nav a:hover,.aside-nav a.active{background:rgba(255,255,255,.1);color:white;}
+.aside-nav a .ico{font-size:16px;width:20px;text-align:center;}
+.aside-back{padding:14px 10px;border-top:1px solid rgba(255,255,255,.08);}
+.aside-back a{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.4);text-decoration:none;font-size:13px;transition:.15s;padding:8px 12px;border-radius:8px;}
+.aside-back a:hover{color:white;background:rgba(255,255,255,.07);}
+
+/* MAIN */
+main{flex:1;overflow:auto;}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;}
+.topbar h1{font-size:18px;font-weight:700;color:var(--navy);}
+.topbar-sub{font-size:13px;color:var(--muted);}
+
+/* LOGIN */
+#loginWrap{position:fixed;inset:0;background:rgba(8,29,66,.9);z-index:200;display:flex;align-items:center;justify-content:center;}
+.login-box{background:white;border-radius:16px;padding:36px 40px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,.4);}
+.login-box h2{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.login-box p{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.login-box input{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:11px 14px;font-size:15px;font-family:inherit;outline:none;margin-bottom:12px;}
+.login-box input:focus{border-color:var(--navy-light);}
+.login-box button{width:100%;background:var(--navy);color:white;border:none;border-radius:9px;padding:12px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:.2s;}
+.login-box button:hover{background:var(--navy-light);}
+.login-err{color:var(--danger);font-size:13px;margin-top:6px;display:none;}
+
+/* CONTENT */
+.content{padding:28px;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:18px 20px;}
+.stat-num{font-size:26px;font-weight:700;color:var(--navy);}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:4px;font-weight:500;}
+
+/* TABLE */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.section-head h2{font-size:16px;font-weight:700;color:var(--navy);}
+.btn{display:inline-flex;align-items:center;gap:7px;border:none;border-radius:9px;padding:9px 18px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:.2s;}
+.btn-primary{background:var(--navy);color:white;}
+.btn-primary:hover{background:var(--navy-light);}
+.btn-danger{background:#fef2f2;color:var(--danger);border:1px solid #fecaca;}
+.btn-danger:hover{background:#fee2e2;}
+.btn-success{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;}
+.btn-secondary{background:var(--bg);color:var(--muted);border:1px solid var(--border);}
+.btn-secondary:hover{background:var(--border);color:var(--text);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);}
+thead th{background:#f7f9fd;text-align:left;padding:12px 16px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+tbody td{padding:13px 16px;font-size:13px;border-bottom:1px solid var(--border);}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:#f9fbff;}
+.tc-mono{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--navy);}
+.badge{display:inline-block;border-radius:99px;font-size:11px;font-weight:600;padding:3px 10px;}
+.badge-transit{background:#e0f2fe;color:#0369a1;}
+.badge-done{background:#f0fdf4;color:#16a34a;}
+.badge-pending{background:#fef9c3;color:#92400e;}
+.badge-blocked{background:#fef2f2;color:#991b1b;}
+
+/* MODAL */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;}
+#modal.open{display:flex;}
+.modal-box{background:white;border-radius:16px;width:100%;max-width:680px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:slideUp .25s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.modal-head{padding:20px 24px 0;display:flex;align-items:center;justify-content:space-between;}
+.modal-head h3{font-size:16px;font-weight:700;color:var(--navy);}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:4px 8px;border-radius:6px;}
+.modal-close:hover{background:var(--bg);}
+.modal-body{padding:20px 24px 24px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+.form-group label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+.form-group input,.form-group select,.form-group textarea{border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;font-size:14px;font-family:inherit;outline:none;color:var(--text);transition:.15s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--navy-light);box-shadow:0 0 0 3px rgba(13,43,94,.08);}
+.form-group textarea{resize:vertical;min-height:70px;}
+.section-divider{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;padding-top:8px;border-top:1px solid var(--border);margin-top:4px;}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+
+/* TL EDITOR */
+.tl-editor{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
+.tl-row{display:flex;gap:8px;align-items:center;}
+.tl-row input{flex:1;border:1.5px solid var(--border);border-radius:8px;padding:8px 11px;font-size:13px;font-family:inherit;outline:none;}
+.tl-row input:focus{border-color:var(--navy-light);}
+.tl-row select{border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;}
+.tl-row .del-tl{background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;padding:4px;}
+.add-tl{background:none;border:1.5px dashed var(--border);border-radius:8px;padding:8px;font-size:13px;color:var(--muted);cursor:pointer;font-family:inherit;transition:.15s;margin-top:4px;}
+.add-tl:hover{border-color:var(--navy-light);color:var(--navy);}
+
+/* EXPORT */
+.export-info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#1e40af;line-height:1.7;}
+.export-info code{background:#dbeafe;padding:2px 7px;border-radius:4px;font-family:'DM Mono',monospace;}
+
+@media(max-width:800px){
+  aside{display:none;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .form-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginWrap">
+  <div class="login-box">
+    <h2>🔐 Administration</h2>
+    <p>Connectez-vous pour gérer les colis GlobalTrack</p>
+    <input type="text" id="loginUser" placeholder="Identifiant" autocomplete="off"/>
+    <input type="password" id="loginPass" placeholder="Mot de passe" autocomplete="off"/>
+    <button onclick="doLogin()">Se connecter</button>
+    <div class="login-err" id="loginErr">Identifiants incorrects.</div>
+    <div style="margin-top:14px;font-size:12px;color:#bbb;">Défaut : admin / admin123</div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <aside>
+    <div class="aside-logo">
+      <div class="lname">Global<span>Track</span></div>
+      <div class="lsub">Panneau d'administration</div>
+    </div>
+    <nav class="aside-nav">
+      <a href="#" class="active" onclick="showTab('tab-packages')"><span class="ico">📦</span> Colis</a>
+      <a href="#" onclick="showTab('tab-export')"><span class="ico">📤</span> Export / Import</a>
+      <a href="#" onclick="showTab('tab-settings')"><span class="ico">⚙️</span> Paramètres</a>
+    </nav>
+    <div class="aside-back">
+      <a href="index.html">← Retour au site</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1 id="topbarTitle">Gestion des colis</h1>
+        <div class="topbar-sub" id="topbarSub">Ajoutez, modifiez ou supprimez des colis</div>
+      </div>
+      <button class="btn btn-primary" id="topbarAction" onclick="openModal()">+ Nouveau colis</button>
+    </div>
+
+    <div class="content">
+
+      <!-- STATS -->
+      <div class="stats-row" id="statsRow"></div>
+
+      <!-- TAB: PACKAGES -->
+      <div id="tab-packages">
+        <div class="section-head">
+          <h2>Liste des colis</h2>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="searchPkg" placeholder="🔍 Rechercher..." style="border:1.5px solid var(--border);border-radius:9px;padding:8px 13px;font-size:13px;font-family:inherit;outline:none;width:200px;"/>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>N° Suivi</th>
+              <th>Destinataire</th>
+              <th>Origine → Destination</th>
+              <th>Statut</th>
+              <th>Montant</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="pkgTable"></tbody>
+        </table>
+      </div>
+
+      <!-- TAB: EXPORT -->
+      <div id="tab-export" style="display:none;">
+        <div class="export-info">
+          <strong>Comment mettre à jour les colis sur votre serveur :</strong><br/>
+          1. Modifiez vos colis via le formulaire ci-dessus<br/>
+          2. Cliquez <strong>"Exporter packages.js"</strong> pour télécharger le fichier mis à jour<br/>
+          3. Remplacez le fichier <code>packages.js</code> sur votre serveur par le nouveau<br/>
+          Les modifications seront visibles immédiatement sur le site public.
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
+          <button class="btn btn-primary" onclick="exportJS()">📥 Exporter packages.js</button>
+          <button class="btn btn-success" onclick="exportJSON()">📄 Exporter JSON</button>
+          <label class="btn btn-secondary" style="cursor:pointer;">
+            📤 Importer JSON
+            <input type="file" accept=".json" style="display:none;" onchange="importJSON(this)"/>
+          </label>
+        </div>
+        <div style="background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:20px;">
+          <h3 style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:12px;">Aperçu du fichier packages.js</h3>
+          <pre id="previewJS" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text);white-space:pre-wrap;max-height:400px;overflow:auto;"></pre>
+        </div>
+      </div>
+
+      <!-- TAB: SETTINGS -->
+      <div id="tab-settings" style="display:none;">
+        <div style="background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:24px;max-width:480px;">
+          <h3 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:18px;">⚙️ Paramètres du site</h3>
+          <div class="form-group" style="margin-bottom:14px;">
+            <label>Nom du site</label>
+            <input type="text" id="set-sitename" value="Global Market"/>
+          </div>
+          <div class="form-group" style="margin-bottom:14px;">
+            <label>Sous-titre</label>
+            <input type="text" id="set-subtitle" value="Suivi de colis et expéditions internationales"/>
+          </div>
+          <div class="form-group" style="margin-bottom:14px;">
+            <label>Mot de passe admin</label>
+            <input type="password" id="set-pass" placeholder="Laisser vide pour ne pas changer"/>
+          </div>
+          <div class="form-group" style="margin-bottom:18px;">
+            <label>Identifiant admin</label>
+            <input type="text" id="set-user" placeholder="admin"/>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Sauvegarder</button>
+          <div id="settings-msg" style="margin-top:10px;font-size:13px;color:var(--success);display:none;">✔ Paramètres sauvegardés (session uniquement)</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- MODAL COLIS -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">Nouveau colis</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="section-divider">📦 Informations du colis</div>
+        <div class="form-group">
+          <label>N° de suivi *</label>
+          <input type="text" id="f-tracking" placeholder="ex: MLK243RDC" style="font-family:'DM Mono',monospace;text-transform:uppercase;"/>
+        </div>
+        <div class="form-group">
+          <label>Statut affiché *</label>
+          <input type="text" id="f-status" placeholder="ex: En transit"/>
+        </div>
+        <div class="form-group">
+          <label>Origine</label>
+          <input type="text" id="f-origin" placeholder="Istanbul, Turquie"/>
+        </div>
+        <div class="form-group">
+          <label>Destination</label>
+          <input type="text" id="f-destination" placeholder="Lubumbashi, RDC"/>
+        </div>
+        <div class="form-group">
+          <label>Transport</label>
+          <select id="f-transport">
+            <option>Air Freight</option>
+            <option>Sea Freight</option>
+            <option>Road Freight</option>
+            <option>Express</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ETA (délai)</label>
+          <input type="text" id="f-eta" placeholder="ex: 20 jours (29 Mai 2026)"/>
+        </div>
+        <div class="form-group">
+          <label>Contenu / Article</label>
+          <input type="text" id="f-item" placeholder="Véhicule RAV4"/>
+        </div>
+        <div class="form-group">
+          <label>Poids</label>
+          <input type="text" id="f-weight" placeholder="1499 kg"/>
+        </div>
+        <div class="form-group">
+          <label>Référence vol / vessel</label>
+          <input type="text" id="f-vessel" placeholder="FIH"/>
+        </div>
+        <div class="form-group">
+          <label>Montant</label>
+          <input type="text" id="f-amount" placeholder="1 650 USD"/>
+        </div>
+        <div class="form-group">
+          <label>Étape de progression (0-4)</label>
+          <select id="f-step">
+            <option value="0">0 — Confirmé</option>
+            <option value="1">1 — Pris en charge</option>
+            <option value="2" selected>2 — En transit</option>
+            <option value="3">3 — Dédouanement</option>
+            <option value="4">4 — Livré</option>
+          </select>
+        </div>
+
+        <div class="section-divider">👤 Destinataire</div>
+        <div class="form-group">
+          <label>Nom complet</label>
+          <input type="text" id="f-name" placeholder="Prénom Nom"/>
+        </div>
+        <div class="form-group">
+          <label>Téléphone</label>
+          <input type="text" id="f-phone" placeholder="+243..."/>
+        </div>
+        <div class="form-group">
+          <label>Pays</label>
+          <input type="text" id="f-pays" placeholder="RDC"/>
+        </div>
+        <div class="form-group">
+          <label>Ville</label>
+          <input type="text" id="f-ville" placeholder="Lubumbashi"/>
+        </div>
+        <div class="form-group full">
+          <label>Adresse complète</label>
+          <input type="text" id="f-adresse" placeholder="AV/..., Q/..., C/..."/>
+        </div>
+
+        <div class="section-divider">🕐 Historique / Timeline</div>
+        <div class="form-group full">
+          <div class="tl-editor" id="tlEditor"></div>
+          <button class="add-tl" onclick="addTlRow()">+ Ajouter une étape</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="savePackage()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script src="packages.js"></script>
+<script>
+// ---- AUTH ----
+const ADMIN_CREDS = { user: 'admin', pass: 'admin123' };
+let authenticated = false;
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(u === ADMIN_CREDS.user && p === ADMIN_CREDS.pass){
+    authenticated = true;
+    document.getElementById('loginWrap').style.display = 'none';
+    init();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+}
+document.getElementById('loginPass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+// ---- DATA ----
+let pkgs = {};
+function init(){
+  // Load from localStorage or from packages.js
+  const stored = localStorage.getItem('gt_packages');
+  if(stored){ try{ pkgs = JSON.parse(stored); }catch(e){ pkgs = {...PACKAGES}; } }
+  else { pkgs = JSON.parse(JSON.stringify(PACKAGES)); }
+  renderStats();
+  renderTable();
+  renderPreview();
+}
+
+function save(){ localStorage.setItem('gt_packages', JSON.stringify(pkgs)); renderStats(); renderTable(); renderPreview(); }
+
+// ---- STATS ----
+function renderStats(){
+  const vals = Object.values(pkgs);
+  const total = vals.length;
+  const transit = vals.filter(p=>p.stepIndex>0&&p.stepIndex<4).length;
+  const delivered = vals.filter(p=>p.stepIndex===4).length;
+  const pending = vals.filter(p=>p.stepIndex===0).length;
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-lbl">📦 Total colis</div></div>
+    <div class="stat-card"><div class="stat-num">${transit}</div><div class="stat-lbl">✈️ En transit</div></div>
+    <div class="stat-card"><div class="stat-num">${delivered}</div><div class="stat-lbl">✅ Livrés</div></div>
+    <div class="stat-card"><div class="stat-num">${pending}</div><div class="stat-lbl">⏳ En attente</div></div>
+  `;
+}
+
+// ---- TABLE ----
+function renderTable(filter=''){
+  const tbody = document.getElementById('pkgTable');
+  const rows = Object.values(pkgs).filter(p=>
+    !filter || p.tracking.includes(filter.toUpperCase()) ||
+    (p.recipient&&p.recipient.name&&p.recipient.name.toLowerCase().includes(filter.toLowerCase()))
+  );
+  if(!rows.length){ tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px;">Aucun colis trouvé</td></tr>'; return; }
+  tbody.innerHTML = rows.map(p=>{
+    const step = p.stepIndex||0;
+    const badges = ['badge-pending','badge-transit','badge-transit','badge-pending','badge-done'];
+    const badgeLabels = ['En attente','En transit','En transit','Dédouanement','Livré'];
+    return `<tr>
+      <td><span class="tc-mono">${p.tracking}</span></td>
+      <td>${p.recipient?p.recipient.name:'—'}</td>
+      <td style="font-size:12px;">${p.origin||'—'} → ${p.destination||'—'}</td>
+      <td><span class="badge ${badges[step]||'badge-transit'}">${badgeLabels[step]||p.status}</span></td>
+      <td>${p.amount||'—'}</td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="editPkg('${p.tracking}')" style="margin-right:6px;">✏️ Éditer</button>
+        <button class="btn btn-sm btn-danger" onclick="deletePkg('${p.tracking}')">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+document.getElementById('searchPkg').addEventListener('input', function(){ renderTable(this.value); });
+
+// ---- MODAL ----
+let editKey = null;
+function openModal(key=null){
+  editKey = key;
+  document.getElementById('modalTitle').textContent = key ? 'Modifier le colis' : 'Nouveau colis';
+  clearForm();
+  if(key){
+    const p = pkgs[key];
+    document.getElementById('f-tracking').value = p.tracking;
+    document.getElementById('f-tracking').disabled = true;
+    document.getElementById('f-status').value = p.status||'';
+    document.getElementById('f-origin').value = p.origin||'';
+    document.getElementById('f-destination').value = p.destination||'';
+    document.getElementById('f-transport').value = p.transport||'Air Freight';
+    document.getElementById('f-eta').value = p.eta||'';
+    document.getElementById('f-item').value = p.item||'';
+    document.getElementById('f-weight').value = p.weight||'';
+    document.getElementById('f-vessel').value = p.vessel||'';
+    document.getElementById('f-amount').value = p.amount||'';
+    document.getElementById('f-step').value = p.stepIndex||0;
+    if(p.recipient){
+      document.getElementById('f-name').value = p.recipient.name||'';
+      document.getElementById('f-phone').value = p.recipient.phone||'';
+      document.getElementById('f-pays').value = p.recipient.pays||'';
+      document.getElementById('f-ville').value = p.recipient.ville||'';
+      document.getElementById('f-adresse').value = p.recipient.adresse||'';
+    }
+    (p.timeline||[]).forEach(t => addTlRow(t.event, t.date, t.done));
+  } else {
+    document.getElementById('f-tracking').disabled = false;
+    addTlRow('Commande confirmée','',true);
+    addTlRow('Colis pris en charge','',true);
+    addTlRow('En transit','',false);
+    addTlRow('Livraison prévue','',false);
+  }
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+function clearForm(){
+  ['f-tracking','f-status','f-origin','f-destination','f-eta','f-item','f-weight','f-vessel','f-amount','f-name','f-phone','f-pays','f-ville','f-adresse'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('f-transport').value='Air Freight';
+  document.getElementById('f-step').value='2';
+  document.getElementById('tlEditor').innerHTML='';
+}
+
+let tlCount = 0;
+function addTlRow(event='',date='',done=false){
+  tlCount++;
+  const id = 'tl-'+tlCount;
+  const div = document.createElement('div');
+  div.className='tl-row'; div.id=id;
+  div.innerHTML=`
+    <input type="text" placeholder="Événement" value="${event}" class="tl-event-inp"/>
+    <input type="text" placeholder="Date (ex: 09 Mai 2026)" value="${date}" style="max-width:170px;" class="tl-date-inp"/>
+    <select class="tl-done-sel"><option value="1" ${done?'selected':''}>✅ Fait</option><option value="0" ${!done?'selected':''}>⏳ En attente</option></select>
+    <button class="del-tl" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('tlEditor').appendChild(div);
+}
+
+function savePackage(){
+  const tracking = document.getElementById('f-tracking').value.trim().toUpperCase();
+  if(!tracking){ alert('Le numéro de suivi est requis.'); return; }
+  const timeline = [...document.querySelectorAll('#tlEditor .tl-row')].map(row=>({
+    event: row.querySelector('.tl-event-inp').value,
+    date: row.querySelector('.tl-date-inp').value,
+    done: row.querySelector('.tl-done-sel').value === '1'
+  }));
+  pkgs[tracking] = {
+    tracking,
+    status: document.getElementById('f-status').value,
+    stepIndex: parseInt(document.getElementById('f-step').value)||0,
+    origin: document.getElementById('f-origin').value,
+    destination: document.getElementById('f-destination').value,
+    transport: document.getElementById('f-transport').value,
+    eta: document.getElementById('f-eta').value,
+    item: document.getElementById('f-item').value,
+    weight: document.getElementById('f-weight').value,
+    vessel: document.getElementById('f-vessel').value,
+    amount: document.getElementById('f-amount').value,
+    recipient: {
+      name: document.getElementById('f-name').value,
+      phone: document.getElementById('f-phone').value,
+      pays: document.getElementById('f-pays').value,
+      ville: document.getElementById('f-ville').value,
+      adresse: document.getElementById('f-adresse').value
+    },
+    timeline
+  };
+  save(); closeModal();
+}
+
+function editPkg(key){ openModal(key); }
+function deletePkg(key){
+  if(confirm(`Supprimer le colis ${key} ?`)){ delete pkgs[key]; save(); }
+}
+
+// ---- TABS ----
+function showTab(id){
+  ['tab-packages','tab-export','tab-settings'].forEach(t=>{
+    document.getElementById(t).style.display = t===id ? '' : 'none';
+  });
+  document.querySelectorAll('.aside-nav a').forEach((a,i)=>{
+    a.classList.toggle('active', ['tab-packages','tab-export','tab-settings'][i]===id);
+  });
+  const titles = {
+    'tab-packages':['Gestion des colis','Ajoutez, modifiez ou supprimez des colis'],
+    'tab-export':['Export / Import','Téléchargez packages.js pour mettre à jour le site'],
+    'tab-settings':['Paramètres','Configuration du site']
+  };
+  document.getElementById('topbarTitle').textContent = titles[id][0];
+  document.getElementById('topbarSub').textContent = titles[id][1];
+  document.getElementById('topbarAction').style.display = id==='tab-packages' ? '' : 'none';
+  if(id==='tab-export') renderPreview();
+}
+
+// ---- EXPORT ----
+function buildJS(){
+  return `// ============================================================
+//  GLOBALTRACK — BASE DE DONNÉES DES COLIS
+//  Généré automatiquement le ${new Date().toLocaleDateString('fr-FR')}
+// ============================================================
+
+var PACKAGES = ${JSON.stringify(pkgs, null, 2)};
+`;
+}
+function renderPreview(){ document.getElementById('previewJS').textContent = buildJS(); }
+function exportJS(){
+  const blob = new Blob([buildJS()], {type:'text/javascript'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='packages.js'; a.click();
+}
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(pkgs,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='packages_backup.json'; a.click();
+}
+function importJSON(input){
+  const file = input.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = e => { try{ pkgs = JSON.parse(e.target.result); save(); alert('✅ Importé avec succès !'); }catch(err){ alert('❌ Fichier JSON invalide.'); } };
+  r.readAsText(file);
+}
+
+// ---- SETTINGS ----
+function saveSettings(){
+  document.getElementById('settings-msg').style.display='block';
+  setTimeout(()=>document.getElementById('settings-msg').style.display='none', 3000);
+}
+
+// Close modal on backdrop click
+document.getElementById('modal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+</script>
+</body>
+</html>
